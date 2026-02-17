@@ -1,0 +1,4010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Intelligence - Data Pipelines</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 13px;
+            color: #181818;
+            background-color: #f3f3f3;
+            line-height: 1.5;
+        }
+
+        /* Top Header Bar - Two Row Layout */
+        .header-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        /* First Header Row */
+        .header-row-1 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 40px;
+            padding: 0 16px;
+        }
+
+        .cloud-logo {
+            width: 36px;
+            height: 26px;
+        }
+
+        .cloud-logo svg {
+            fill: #00a1e0;
+        }
+
+        .global-search {
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            padding: 0 12px;
+            width: 280px;
+            height: 32px;
+        }
+
+        .global-search svg {
+            width: 16px;
+            height: 16px;
+            fill: #706e6b;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .global-search input {
+            border: none;
+            outline: none;
+            font-size: 13px;
+            width: 100%;
+            color: #181818;
+        }
+
+        .global-search input::placeholder {
+            color: #706e6b;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .header-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .header-icon:hover {
+            background-color: #f3f3f3;
+        }
+
+        .header-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: #706e6b;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #0176d3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 2px;
+        }
+
+        .user-avatar svg {
+            width: 14px;
+            height: 14px;
+            fill: #ffffff;
+        }
+
+        .setup-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1b96ff 0%, #0176d3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 2px;
+        }
+
+        .setup-icon svg {
+            width: 14px;
+            height: 14px;
+            fill: #ffffff;
+        }
+
+        /* Second Header Row */
+        .header-row-2 {
+            display: flex;
+            align-items: center;
+            height: 40px;
+            padding: 0 16px;
+        }
+
+        .app-launcher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .app-launcher-icon {
+            display: grid;
+            grid-template-columns: repeat(3, 5px);
+            gap: 3px;
+        }
+
+        .app-launcher-icon span {
+            width: 5px;
+            height: 5px;
+            background-color: #706e6b;
+            border-radius: 1px;
+        }
+
+        .app-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #181818;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            margin-left: 24px;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #181818;
+            text-decoration: none;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background-color: #f3f3f3;
+        }
+
+        .nav-item.active {
+            color: #2466de;
+            font-weight: 700;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #2466de;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .header-icon:hover {
+            background-color: #f3f3f3;
+        }
+
+        .header-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #706e6b;
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #0176d3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 4px;
+        }
+
+        .user-avatar svg {
+            width: 16px;
+            height: 16px;
+            fill: #ffffff;
+        }
+
+        .setup-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1b96ff 0%, #0176d3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .setup-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: #ffffff;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 192px;
+            background-color: #ffffff;
+            border-right: 1px solid #e5e5e5;
+            padding-top: 16px;
+            position: fixed;
+            top: 80px;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: #181818;
+            padding: 8px 16px;
+            text-transform: none;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav-item {
+            display: block;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #181818;
+            text-decoration: none;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav-item:hover {
+            background-color: #f3f3f3;
+        }
+
+        .sidebar-nav-item.active {
+            border-left-color: #2466de;
+            background-color: #f3f3f3;
+            color: #2466de;
+            font-weight: 700;
+        }
+
+        .sidebar-nav-item.sidebar-nav-item-external {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #2466de;
+            font-weight: 700;
+        }
+
+        .sidebar-nav-item-external svg {
+            width: 14px;
+            height: 14px;
+            fill: #2466de;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 192px;
+            padding: 24px;
+            background-color: #f3f3f3;
+        }
+
+        .content-wrapper {
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            min-height: calc(100vh - 96px);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background-color: #f3f3f3;
+        }
+
+        .page-title-section {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title-icon {
+            width: 28px;
+            height: 28px;
+            background-color: #0d9dda;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-title-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: #ffffff;
+        }
+
+        .page-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #181818;
+        }
+
+        .item-count {
+            font-size: 12px;
+            color: #706e6b;
+            margin-left: 38px;
+        }
+
+        .page-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .btn-new {
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #2466de;
+            background-color: #ffffff;
+            border: 1px solid #c9c9c9;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .btn-new:hover {
+            background-color: #f3f3f3;
+        }
+
+        .table-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-search-input {
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            border: 1px solid #c9c9c9;
+            border-radius: 20px;
+            padding: 0 14px;
+            height: 32px;
+            width: 180px;
+        }
+
+        .table-search-input svg {
+            width: 14px;
+            height: 14px;
+            fill: #706e6b;
+            margin-right: 8px;
+        }
+
+        .table-search-input input {
+            border: none;
+            outline: none;
+            font-size: 13px;
+            width: 100%;
+            color: #181818;
+        }
+
+        .table-search-input input::placeholder {
+            color: #706e6b;
+        }
+
+        .refresh-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            border: 1px solid #c9c9c9;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .refresh-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .refresh-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #2466de;
+        }
+
+        /* Data Table */
+        .data-table-container {
+            overflow-x: auto;
+            background-color: #ffffff;
+            border: 1px solid #e5e5e5;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table thead {
+            background-color: #fafaf9;
+        }
+
+        .data-table th {
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 400;
+            color: #706e6b;
+            border-bottom: 1px solid #e5e5e5;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .data-table th:first-child {
+            width: 40px;
+            text-align: center;
+        }
+
+        .th-content {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .th-content svg {
+            width: 12px;
+            height: 12px;
+            fill: #706e6b;
+        }
+
+        .sort-icon {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .sort-icon svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e5e5;
+            color: #181818;
+            vertical-align: middle;
+        }
+
+        .data-table td:first-child {
+            text-align: center;
+            color: #706e6b;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f3f3f3;
+        }
+
+        .link-cell {
+            color: #2466de;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .link-cell:hover {
+            text-decoration: underline;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-badge svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .status-active svg {
+            fill: #036764;
+        }
+
+        .status-active {
+            color: #036764;
+        }
+
+        .status-success svg {
+            fill: #036764;
+        }
+
+        .status-success {
+            color: #036764;
+        }
+
+        .action-cell {
+            text-align: center;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 1px solid #c9c9c9;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .action-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #2466de;
+        }
+
+        .dropdown-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 4px;
+            background-color: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            min-width: 150px;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 10px 16px;
+            font-size: 13px;
+            color: #181818;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 4px 4px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 4px 4px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #d6e6ff;
+        }
+
+        .dropdown-item-header {
+            color: #181818;
+        }
+
+        /* Edit icon in top right */
+        .edit-icon-corner {
+            position: fixed;
+            top: 88px;
+            right: 16px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .edit-icon-corner svg {
+            width: 16px;
+            height: 16px;
+            fill: #0176d3;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background-color: #ffffff;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 32px;
+            border-bottom: 1px solid #e5e5e5;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 400;
+            color: #03234d;
+        }
+
+        .modal-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            background-color: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: absolute;
+            right: 24px;
+            transition: background-color 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .modal-close-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #5c5c5c;
+        }
+
+        .connection-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #0176d3;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: absolute;
+            right: 24px;
+            transition: background-color 0.2s;
+        }
+
+        .connection-close-btn:hover {
+            background-color: #014486;
+        }
+
+        .connection-close-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #ffffff;
+        }
+
+        .modal-body {
+            padding: 24px 24px 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        #newPipelineModal .modal-body {
+            padding: 24px 32px;
+        }
+
+        .modal-search {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            outline: none;
+            color: #5c5c5c;
+        }
+
+        .modal-search::placeholder {
+            color: #5c5c5c;
+        }
+
+        .data-space-section {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .data-space-label {
+            font-size: 13px;
+            color: #5c5c5c;
+            font-weight: 400;
+        }
+
+        .data-space-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: #cfe9fe;
+            color: #0d6990;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .vendors-section {
+            margin-top: 24px;
+        }
+
+        .vendors-heading {
+            font-size: 13px;
+            font-weight: 700;
+            color: #5c5c5c;
+            margin-bottom: 16px;
+        }
+
+        .vendor-tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .vendor-tile {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #ffffff;
+        }
+
+        .vendor-tile:hover {
+            border-color: #0176d3;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .vendor-tile-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .vendor-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .vendor-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .vendor-info {
+            flex: 1;
+        }
+
+        .vendor-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #5c5c5c;
+            margin-bottom: 6px;
+        }
+
+        .vendor-description {
+            font-size: 13px;
+            color: #5c5c5c;
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 32px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        #newPipelineModal .modal-footer {
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 24px;
+            cursor: pointer;
+            border: 1px solid;
+            transition: all 0.2s;
+            min-width: 80px;
+        }
+
+        .modal-btn-cancel {
+            background-color: #ffffff;
+            color: #0176d3;
+            border-color: #181818;
+        }
+
+        .modal-btn-cancel:hover {
+            background-color: #f3f3f3;
+            border-color: #181818;
+        }
+
+        .modal-btn-next {
+            background-color: #0176d3;
+            color: #ffffff;
+            border: none;
+        }
+
+        .modal-btn-next:hover {
+            background-color: #014486;
+        }
+
+        .modal-btn-next:disabled {
+            background-color: #c9c9c9;
+            color: #706e6b;
+            cursor: not-allowed;
+        }
+
+        .modal-btn-previous {
+            background-color: #ffffff;
+            color: #0176d3;
+            border-color: #c9c9c9;
+        }
+
+        .modal-btn-previous:hover {
+            background-color: #f3f3f3;
+            border-color: #a8a8a8;
+        }
+
+        /* New Pipeline Modal Styles */
+        .modal-dialog-scrollable-pipeline {
+            max-height: 90vh;
+            max-width: 1200px;
+            width: 85%;
+        }
+
+        .pipeline-modal-body {
+            max-height: calc(90vh - 180px);
+            overflow-y: auto;
+            padding: 24px 32px;
+        }
+
+        .pipeline-search-container {
+            margin-bottom: 24px;
+        }
+
+        .pipeline-search-input {
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            padding: 10px 14px;
+            gap: 10px;
+        }
+
+        .pipeline-search-input svg {
+            width: 18px;
+            height: 18px;
+            fill: #706e6b;
+            flex-shrink: 0;
+        }
+
+        .pipeline-search-input input {
+            border: none;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            color: #181818;
+        }
+
+        .pipeline-search-input input::placeholder {
+            color: #706e6b;
+        }
+
+        .connector-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .connector-card {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 16px;
+            position: relative;
+        }
+
+        .connector-card:hover {
+            border-color: #0176d3;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .connector-card.selected {
+            border-color: #0176d3;
+            border-width: 2px;
+            background-color: #fafaf9;
+        }
+
+        .connector-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .connector-icon svg,
+        .connector-icon img {
+            width: 36px;
+            height: 36px;
+        }
+
+        .connector-icon img {
+            object-fit: contain;
+        }
+
+        .connector-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .connector-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #03234d;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.3;
+            position: relative;
+        }
+
+        .beta-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #0176d3;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.2;
+            margin-left: auto;
+        }
+
+        .connector-card {
+            position: relative;
+        }
+
+        .connector-card .beta-tag {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            margin-left: 0;
+        }
+
+        .connector-description {
+            font-size: 13px;
+            color: #5c5c5c;
+            line-height: 1.5;
+        }
+
+        /* Connection Authentication Modal Styles */
+        .modal-dialog-connection {
+            max-width: 1000px;
+            width: 85%;
+            max-height: 90vh;
+        }
+
+        .modal-header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: absolute;
+            right: 24px;
+        }
+
+        .modal-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-icon-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .modal-icon-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .connection-modal-body {
+            padding: 0;
+        }
+
+        .connection-modal-layout {
+            display: flex;
+            min-height: 500px;
+        }
+
+        .connection-sidebar {
+            width: 200px;
+            border-right: 1px solid #e5e5e5;
+            padding: 24px 0;
+            background-color: #fafaf9;
+        }
+
+        .connection-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            font-size: 13px;
+            color: #5c5c5c;
+            cursor: pointer;
+        }
+
+        .connection-step.active {
+            color: #0176d3;
+            font-weight: 700;
+            background-color: #ffffff;
+            border-right: 3px solid #0176d3;
+        }
+
+        .step-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #e5e5e5;
+        }
+
+        .connection-step.active .step-indicator {
+            background-color: #0176d3;
+        }
+
+        .connection-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(90vh - 140px);
+        }
+
+        .connection-header-section {
+            margin-bottom: 24px;
+        }
+
+        .connection-header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .connector-icon-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .connector-icon-small svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .connection-header-title h3 {
+            font-size: 20px;
+            font-weight: 400;
+            color: #03234d;
+            margin: 0;
+        }
+
+        .connection-instruction {
+            font-size: 13px;
+            color: #5c5c5c;
+            margin: 0;
+            margin-top: 8px;
+        }
+
+        .connection-form-section {
+            margin-top: 24px;
+        }
+
+        .connection-select-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .connection-select-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #181818;
+            background-color: #ffffff;
+            outline: none;
+        }
+
+        .connection-select-input:focus {
+            border-color: #0176d3;
+        }
+
+        .named-credential-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .named-credential-row .form-input {
+            flex: 1;
+        }
+
+        .btn-authenticate {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0176d3;
+            background-color: #ffffff;
+            border: 1px solid #0176d3;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-authenticate:hover {
+            background-color: #f3f3f3;
+        }
+
+        .btn-authenticate svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .section-divider {
+            height: 1px;
+            background-color: #e5e5e5;
+            margin: 24px 0;
+        }
+
+        .connection-details-heading {
+            font-size: 14px;
+            font-weight: 700;
+            color: #03234d;
+            margin-bottom: 8px;
+            margin-top: 0;
+        }
+
+        .connection-details-description {
+            font-size: 13px;
+            color: #5c5c5c;
+            margin-bottom: 24px;
+        }
+
+        .form-field {
+            margin-bottom: 20px;
+        }
+
+        /* Authentication Status Message Styles */
+        .auth-status-message {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .auth-status-message.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .auth-status-message.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+
+        .auth-status-message.info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+        }
+
+        .auth-status-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .auth-status-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .auth-status-message.success .auth-status-icon {
+            fill: #155724;
+        }
+
+        .auth-status-message.error .auth-status-icon {
+            fill: #721c24;
+        }
+
+        .auth-status-message.info .auth-status-icon {
+            fill: #0c5460;
+        }
+
+        .auth-status-text {
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .auth-status-message.success .auth-status-text {
+            color: #155724;
+        }
+
+        .auth-status-message.error .auth-status-text {
+            color: #721c24;
+        }
+
+        .auth-status-message.info .auth-status-text {
+            color: #0c5460;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 400;
+            color: #03234d;
+            margin-bottom: 8px;
+        }
+
+        #connectionAuthModal .form-label {
+            font-size: 13px;
+            color: #03234d;
+        }
+
+        .required {
+            color: #c23934;
+            margin-left: 4px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #181818;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #0176d3;
+        }
+
+        /* Account Type Selection Styles */
+        .account-type-options {
+            display: flex;
+            gap: 24px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #03234d;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #0176d3;
+        }
+
+        .radio-label {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Account Selection Styles */
+        .account-selection-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .account-selection-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-select-all,
+        .btn-global-rule,
+        .btn-show-all {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 400;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #5c5c5c;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-select-all:hover,
+        .btn-global-rule:hover,
+        .btn-show-all:hover {
+            border-color: #0176d3;
+            color: #0176d3;
+        }
+
+        .account-select-dropdown {
+            min-height: 120px;
+            padding: 8px;
+        }
+
+        .account-select-dropdown option {
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .account-select-dropdown option:checked {
+            background-color: #0176d3;
+            color: #ffffff;
+        }
+
+        /* Toggle Switch Styles */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            gap: 12px;
+        }
+
+        .toggle-input {
+            display: none;
+        }
+
+        .toggle-slider {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background-color: #c9c9c9;
+            border-radius: 24px;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-input:checked + .toggle-slider {
+            background-color: #0176d3;
+        }
+
+        .toggle-input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        .toggle-text {
+            font-size: 13px;
+            color: #03234d;
+        }
+
+        /* Connection Phase Styles */
+        .modal-phase {
+            display: none;
+        }
+
+        .modal-phase.active {
+            display: block;
+        }
+
+        .connection-section {
+            margin-bottom: 24px;
+        }
+
+        .connection-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .connection-dropdown {
+            flex: 1;
+            position: relative;
+        }
+
+        .connection-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #5c5c5c;
+            background-color: #ffffff;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235c5c5c' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+
+        .btn-new-connection {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #5c5c5c;
+            background-color: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-new-connection:hover {
+            background-color: #f3f3f3;
+        }
+
+        .section-divider {
+            height: 1px;
+            background-color: #e5e5e5;
+            margin: 24px 0;
+        }
+
+        .connection-details-section {
+            margin-top: 24px;
+        }
+
+        .connection-details-heading {
+            font-size: 13px;
+            font-weight: 700;
+            color: #5c5c5c;
+            margin-bottom: 8px;
+        }
+
+        .connection-details-description {
+            font-size: 13px;
+            color: #5c5c5c;
+            margin-bottom: 20px;
+        }
+
+        .form-field {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: #5c5c5c;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .form-label .required {
+            color: #d0021b;
+            margin-left: 2px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #5c5c5c;
+            outline: none;
+            box-sizing: border-box;
+            background-color: #ffffff;
+        }
+
+        .form-input:focus {
+            border-color: #0176d3;
+        }
+
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235c5c5c' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+
+        .auth-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .auth-option-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 400;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid #e5e5e5;
+            transition: all 0.2s;
+        }
+
+        .auth-option-btn.selected {
+            background-color: #0c6afe;
+            color: #ffffff;
+            border-color: #0c6afe;
+        }
+
+        .auth-option-btn:not(.selected) {
+            background-color: #ffffff;
+            color: #0c6afe;
+            border-color: #e5e5e5;
+        }
+
+        .auth-option-btn:not(.selected):hover {
+            background-color: #f3f3f3;
+        }
+
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .info-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: #0176d3;
+        }
+
+        .modal-btn-previous {
+            background-color: #ffffff;
+            color: #0c6afe;
+            border-color: transparent;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .modal-btn-previous:hover {
+            background-color: #f3f3f3;
+        }
+
+        /* Vendor-specific form sections */
+        .vendor-form-section {
+            display: none;
+        }
+
+        .vendor-form-section.active {
+            display: block;
+        }
+
+        .credentials-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .credentials-input {
+            flex: 1;
+        }
+
+        .btn-add-new {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #0c6afe;
+            background-color: #ffffff;
+            border: 1px solid #0c6afe;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add-new:hover {
+            background-color: #f3f3f3;
+        }
+
+        /* File Details Phase Styles */
+        .vendor-header-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .vendor-header-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .vendor-header-icon svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        .vendor-header-info {
+            flex: 1;
+        }
+
+        .vendor-header-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #5c5c5c;
+            margin-bottom: 4px;
+        }
+
+        .vendor-header-description {
+            font-size: 13px;
+            color: #5c5c5c;
+        }
+
+        .radio-options {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #0c6afe;
+        }
+
+        .radio-option label {
+            font-size: 13px;
+            color: #5c5c5c;
+            cursor: pointer;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-option input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #0c6afe;
+        }
+
+        .checkbox-option label {
+            font-size: 13px;
+            color: #5c5c5c;
+            cursor: pointer;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        /* Schedule Phase Styles */
+        .schedule-section {
+            margin-top: 24px;
+        }
+
+        .schedule-heading {
+            font-size: 13px;
+            font-weight: 700;
+            color: #5c5c5c;
+            margin-bottom: 4px;
+        }
+
+        .schedule-subtitle {
+            font-size: 13px;
+            color: #5c5c5c;
+            margin-bottom: 20px;
+        }
+
+        .modal-btn-deploy {
+            background-color: #0c6afe;
+            color: #ffffff;
+        }
+
+        .modal-btn-deploy:hover {
+            background-color: #0a5ae0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header - Two Rows -->
+    <header class="header-container">
+        <!-- Row 1: Logo, Search, Icons -->
+        <div class="header-row-1">
+            <!-- Cloud Logo -->
+            <div class="cloud-logo">
+                <svg viewBox="0 0 32 22" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M26.2 8.8c-.2-4.1-3.5-7.3-7.6-7.3-2.4 0-4.6 1.1-6 2.9-1-.6-2.2-1-3.4-1C5.4 3.4 2.2 6.6 2 10.4c-1.2 1-2 2.5-2 4.2 0 3 2.4 5.4 5.4 5.4h19.2c3 0 5.4-2.4 5.4-5.4 0-2.6-1.8-4.8-4.2-5.4-.1-.2-.3-.3-.4-.4z"/>
+                </svg>
+            </div>
+
+            <!-- Center Search -->
+            <div class="global-search">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 001.48-5.34c-.47-2.78-2.79-5-5.59-5.34a6.505 6.505 0 00-7.27 7.27c.34 2.8 2.56 5.12 5.34 5.59a6.5 6.5 0 005.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+                <input type="text" placeholder="Search...">
+            </div>
+
+            <!-- Right Icons -->
+            <div class="header-right">
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" fill="none" stroke="#706e6b" stroke-width="2"/>
+                        <circle cx="9" cy="10" r="1.5" fill="#706e6b"/>
+                        <circle cx="15" cy="10" r="1.5" fill="#706e6b"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2" fill="none" stroke="#706e6b" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                        <rect x="16" y="4" width="6" height="6" fill="#fff"/>
+                        <path d="M19 4v6M16 7h6" stroke="#706e6b" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="#706e6b" stroke-width="2"/>
+                        <line x1="12" y1="8" x2="12" y2="12" stroke="#706e6b" stroke-width="2"/>
+                        <line x1="12" y1="12" x2="12" y2="16" stroke="#706e6b" stroke-width="2"/>
+                        <line x1="8" y1="12" x2="16" y2="12" stroke="#706e6b" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                    </svg>
+                </div>
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" fill="none" stroke="#706e6b" stroke-width="2"/>
+                        <text x="12" y="16" text-anchor="middle" font-size="12" fill="#706e6b">?</text>
+                    </svg>
+                </div>
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                </div>
+                <div class="user-avatar">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </div>
+                <div class="setup-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: App Launcher, Name, Navigation -->
+        <div class="header-row-2">
+            <div class="app-launcher">
+                <div class="app-launcher-icon">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="app-name">Marketing Intelligence</span>
+            </div>
+
+            <nav class="header-nav">
+                <a href="#" class="nav-item">Home</a>
+                <a href="#" class="nav-item">Goals</a>
+                <a href="#" class="nav-item active">Data Management</a>
+                <a href="#" class="nav-item">Marketing Analytics</a>
+                <a href="#" class="nav-item">Segment Intelligence</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-header">Data Management</div>
+                <ul class="sidebar-nav">
+                    <li><a href="#" class="sidebar-nav-item active">Data Pipelines</a></li>
+                    <li><a href="#" class="sidebar-nav-item">Data Enrichment</a></li>
+                    <li><a href="#" class="sidebar-nav-item">Patterns</a></li>
+                    <li><a href="#" class="sidebar-nav-item">Attribution</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="#" class="sidebar-nav-item sidebar-nav-item-external">
+                            Semantic Data Model
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <div class="page-title">
+                            <div class="page-title-icon">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                                </svg>
+                            </div>
+                            <h1>Data Pipelines</h1>
+                        </div>
+                        <div class="item-count">9 items</div>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn-new" onclick="openNewPipelineModal()">New Pipeline</button>
+                        <div class="table-search">
+                            <div class="table-search-input">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 001.48-5.34c-.47-2.78-2.79-5-5.59-5.34a6.505 6.505 0 00-7.27 7.27c.34 2.8 2.56 5.12 5.34 5.59a6.5 6.5 0 005.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                                </svg>
+                                <input type="text" placeholder="Search...">
+                            </div>
+                            <button class="refresh-btn">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>
+                                    <div class="th-content">
+                                        Name
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 14l5-5 5 5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Data Space
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Source
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Status
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Last Run Status
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Last Run
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Next Run
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-content">
+                                        Last Data Date
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 10l5 5 5-5H7z"/>
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><a href="#" class="link-cell">Meta_Ads_Connection 53...</a></td>
+                                <td>default</td>
+                                <td>EMI Mock</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/30/2025, 12:00 AM</td>
+                                <td>12/1/2025, 12:00 AM</td>
+                                <td>11/30/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><a href="#" class="link-cell">Google_Ads_Connection 5...</a></td>
+                                <td>default</td>
+                                <td>EMI Mock</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/30/2025, 12:00 AM</td>
+                                <td>12/1/2025, 12:00 AM</td>
+                                <td>11/30/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><a href="#" class="link-cell">SEG_INT_DELMLT_csv 131...</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/23/2025, 08:33 AM</td>
+                                <td></td>
+                                <td>11/16/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><a href="#" class="link-cell">SEG_INT_CONVMLT_csv 1...</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/23/2025, 08:52 AM</td>
+                                <td></td>
+                                <td>11/16/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td><a href="#" class="link-cell">GA_pages_csv 1147717417</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/25/2025, 07:19 AM</td>
+                                <td></td>
+                                <td>4/5/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td><a href="#" class="link-cell">GA_events3_csv 11423138...</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/25/2025, 08:50 AM</td>
+                                <td></td>
+                                <td>4/5/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td><a href="#" class="link-cell">GA_analytics_3_csv 11362...</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/25/2025, 10:30 AM</td>
+                                <td></td>
+                                <td>11/26/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td><a href="#" class="link-cell">GA_Pages_4_csv 1136050...</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/25/2025, 10:34 AM</td>
+                                <td></td>
+                                <td>11/26/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td><a href="#" class="link-cell">GA_events_3_csv 113556...</a></td>
+                                <td>default</td>
+                                <td>Total Connect</td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-success">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Success
+                                    </span>
+                                </td>
+                                <td>11/25/2025, 10:42 AM</td>
+                                <td></td>
+                                <td>11/26/2025</td>
+                                <td class="action-cell">
+                                    <div class="dropdown-container">
+                                        <button class="action-btn" onclick="toggleDropdown(this)">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7 10l5 5 5-5H7z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="#" class="dropdown-item dropdown-item-header">Pipeline Details</a>
+                                            <a href="#" class="dropdown-item">Process Log</a>
+                                            <a href="#" class="dropdown-item">Delete</a>
+                                            <a href="#" class="dropdown-item">Automate Retrieval</a>
+                                            <a href="#" class="dropdown-item">Reprocess</a>
+                                            <a href="#" class="dropdown-item">Run Schedule</a>
+                                            <a href="#" class="dropdown-item">Deactivate</a>
+                                            <a href="pivot-table.html" class="dropdown-item">Pivot Table</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Icon in Corner -->
+    <div class="edit-icon-corner">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
+    </div>
+
+    <!-- New Data Pipeline Modal -->
+    <div class="modal-overlay" id="newPipelineModal">
+        <div class="modal-dialog modal-dialog-scrollable-pipeline">
+            <div class="modal-header">
+                <h2 class="modal-title">New Data Pipeline</h2>
+                <button class="modal-close-btn" onclick="closeNewPipelineModal()">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body pipeline-modal-body">
+                <div class="connector-grid" id="connectorGrid">
+                    <!-- Line Ads -->
+                    <div class="connector-card" onclick="selectConnector('Line Ads', this)">
+                        <div class="connector-icon" style="background-color: #00c300;">
+                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M100 0C44.8 0 0 44.8 0 100s44.8 100 100 100 100-44.8 100-100S155.2 0 100 0zm0 180c-44.2 0-80-35.8-80-80s35.8-80 80-80 80 35.8 80 80-35.8 80-80 80zm40-120H60c-11 0-20 9-20 20v40c0 11 9 20 20 20h80c11 0 20-9 20-20V80c0-11-9-20-20-20zm0 50H60v-30h80v30z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">Line Ads</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Line Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- LinkedIn Ads -->
+                    <div class="connector-card" onclick="selectConnector('LinkedIn Ads', this)">
+                        <div class="connector-icon" style="background-color: #0077b5;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">LinkedIn Ads</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from LinkedIn Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- LinkedIn Company -->
+                    <div class="connector-card" onclick="selectConnector('LinkedIn Company', this)">
+                        <div class="connector-icon" style="background-color: #0077b5;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">LinkedIn Company</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from LinkedIn Company.</div>
+                        </div>
+                    </div>
+
+                    <!-- Meta Ads -->
+                    <div class="connector-card" onclick="selectConnector('Meta Ads', this)">
+                        <div class="connector-icon" style="background-color: #0084ff;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.001 2.002c-5.522 0-9.999 4.477-9.999 9.999 0 4.99 3.656 9.126 8.437 9.879v-6.987h-2.54v-2.892h2.54V9.798c0-2.508 1.493-3.891 3.776-3.891 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.892h-2.33v6.988c4.781-.753 8.437-4.888 8.437-9.879 0-5.522-4.477-9.999-9.999-9.999z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">Meta Ads</div>
+                            <div class="connector-description">Ingest campaign delivery and conversion data from Meta Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- Microsoft Advertising for MI -->
+                    <div class="connector-card" onclick="selectConnector('Microsoft Advertising for MI', this)">
+                        <div class="connector-icon" style="background-color: #00a4ef;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M0 0h11.377v11.372H0zm12.623 0H24v11.372H12.623zM0 12.628h11.377V24H0zm12.623 0H24V24H12.623z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">Microsoft Advertising for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Microsoft Advertising.</div>
+                        </div>
+                    </div>
+
+                    <!-- Outbrain for MI -->
+                    <div class="connector-card" onclick="selectConnector('Outbrain for MI', this)">
+                        <div class="connector-icon" style="background-color: #ff6b35;">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/7/7a/Outbrain_logo.svg" alt="Outbrain" style="width: 100%; height: 100%; object-fit: contain; padding: 6px;">
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">Outbrain for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Outbrain.</div>
+                        </div>
+                    </div>
+
+                    <!-- Pinterest Ads for MI -->
+                    <div class="connector-card" onclick="selectConnector('Pinterest Ads for MI', this)">
+                        <div class="connector-icon" style="background-color: #bd081c;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001 12.017.001z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">
+                                Pinterest Ads for MI
+                                <span class="beta-tag">Beta</span>
+                            </div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Pinterest Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- Reddit Ads for MI -->
+                    <div class="connector-card" onclick="selectConnector('Reddit Ads for MI', this)">
+                        <div class="connector-icon" style="background-color: #ff4500;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-2.578c-.293-.293-.677-.293-.97 0l-2.597 2.578a1.25 1.25 0 0 1-2.498-.056c0-.688.561-1.249 1.25-1.249h5.01zm-4.811 4.25c-1.224 0-2.216.991-2.216 2.216s.992 2.216 2.216 2.216 2.216-.991 2.216-2.216-.992-2.216-2.216-2.216zm4.811 0c-1.224 0-2.216.991-2.216 2.216s.992 2.216 2.216 2.216 2.216-.991 2.216-2.216-.992-2.216-2.216-2.216zm-9.622 0c-1.224 0-2.216.991-2.216 2.216s.992 2.216 2.216 2.216 2.216-.991 2.216-2.216-.992-2.216-2.216-2.216zm9.622 3.25c-1.224 0-2.216.991-2.216 2.216s.992 2.216 2.216 2.216 2.216-.991 2.216-2.216-.992-2.216-2.216-2.216zm-9.622 0c-1.224 0-2.216.991-2.216 2.216s.992 2.216 2.216 2.216 2.216-.991 2.216-2.216-.992-2.216-2.216-2.216z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">
+                                Reddit Ads for MI
+                                <span class="beta-tag">Beta</span>
+                            </div>
+                            <div class="connector-description">Ingest campaign delivery and conversion data from Reddit Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- Snapchat Ads for MI -->
+                    <div class="connector-card" onclick="selectConnector('Snapchat Ads for MI', this)">
+                        <div class="connector-icon" style="background-color: #fffc00;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.166 2C7.103 2 3 6.103 3 11.166c0 2.841 1.175 5.406 3.063 7.25l-1.28 3.926 4.012-1.252c1.6.44 3.3.69 5.011.69 5.063 0 9.166-4.103 9.166-9.166C19.332 6.103 15.229 2 12.166 2zm0 16.332c-1.5 0-2.966-.4-4.216-1.156l-.3-.18-3.102.968.99-3.03-.21-.3C4.1 13.5 3.5 12.4 3.5 11.166 3.5 7.26 6.76 4 10.666 4c3.906 0 7.166 3.26 7.166 7.166 0 3.906-3.26 7.166-7.166 7.166z" fill="#000000"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">
+                                Snapchat Ads for MI
+                                <span class="beta-tag">Beta</span>
+                            </div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Snapchat Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- Taboola for MI -->
+                    <div class="connector-card" onclick="selectConnector('Taboola for MI', this)">
+                        <div class="connector-icon" style="background-color: #005fef;">
+                            <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Document icon with green folded corner -->
+                                <rect x="10" y="8" width="36" height="40" rx="2" fill="#ffffff"/>
+                                <!-- Green folded corner -->
+                                <path d="M42 8 L42 20 L54 20" fill="none" stroke="#00c853" stroke-width="2"/>
+                                <polygon points="42,8 54,20 42,20" fill="#00c853"/>
+                                <!-- Tabool text below icon -->
+                                <text x="28" y="50" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Tabool</text>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">Taboola for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Taboola.</div>
+                        </div>
+                    </div>
+
+                    <!-- The Trade Desk for MI -->
+                    <div class="connector-card" onclick="selectConnector('The Trade Desk for MI', this)">
+                        <div class="connector-icon" style="background-color: #000000;">
+                            <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+                                <!-- X symbol -->
+                                <path d="M18 18 L38 38 M38 18 L18 38" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">The Trade Desk for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from The Trade Desk.</div>
+                        </div>
+                    </div>
+
+                    <!-- Tiktok Ads for MI -->
+                    <div class="connector-card" onclick="selectConnector('Tiktok Ads for MI', this)">
+                        <div class="connector-icon" style="background-color: #000000;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">Tiktok Ads for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from Tiktok Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- X Ads for MI -->
+                    <div class="connector-card" onclick="selectConnector('X Ads for MI', this)">
+                        <div class="connector-icon" style="background-color: #000000;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">X Ads for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from X Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- YouTube Ads for MI -->
+                    <div class="connector-card" onclick="selectConnector('YouTube Ads for MI', this)">
+                        <div class="connector-icon" style="background-color: #ff0000;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">YouTube Ads for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from YouTube Ads.</div>
+                        </div>
+                    </div>
+
+                    <!-- YouTube Insights for MI -->
+                    <div class="connector-card" onclick="selectConnector('YouTube Insights for MI', this)">
+                        <div class="connector-icon" style="background-color: #ff0000;">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <div class="connector-info">
+                            <div class="connector-name">YouTube Insights for MI</div>
+                            <div class="connector-description">Ingest data for Marketing Intelligence from YouTube Analytics API.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeNewPipelineModal()">Cancel</button>
+                <button class="modal-btn modal-btn-next" id="pipelineNextBtn" onclick="proceedToConnection()" disabled>Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Authentication Modal -->
+    <div class="modal-overlay" id="connectionAuthModal">
+        <div class="modal-dialog modal-dialog-connection">
+            <div class="modal-header">
+                <h2 class="modal-title">New Data Pipeline</h2>
+                <button class="modal-close-btn connection-close-btn" onclick="closeConnectionAuthModal()">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body connection-modal-body">
+                <div class="connection-modal-layout">
+                    <!-- Left Sidebar Navigation -->
+                    <div class="connection-sidebar">
+                        <div class="connection-step active" id="connectionStep">
+                            <div class="step-indicator"></div>
+                            <span>Connection</span>
+                        </div>
+                        <div class="connection-step" id="dataSetsStep">
+                            <div class="step-indicator"></div>
+                            <span>Data Sets</span>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="connection-content">
+                        <div class="connection-header-section">
+                            <div class="connection-header-title">
+                                <div class="connector-icon-small" id="selectedConnectorIcon" style="background-color: #0084ff;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="#ffffff"/>
+                                    </svg>
+                                </div>
+                                <h3 id="selectedConnectorName">Meta Ads Connection</h3>
+                            </div>
+                            <p class="connection-instruction">Select a connection to create your pipeline.</p>
+                        </div>
+
+                        <div class="connection-form-section">
+                            <!-- Authentication Status Message -->
+                            <div class="auth-status-message" id="authStatusMessage" style="display: none;">
+                                <div class="auth-status-content">
+                                    <svg class="auth-status-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                    </svg>
+                                    <span class="auth-status-text" id="authStatusText"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label" style="font-size: 13px; color: #03234d; font-weight: 400;">Connection</label>
+                                <div class="connection-select-row">
+                                    <select class="connection-select-input" id="connectionSelect">
+                                        <option>Select a connection...</option>
+                                    </select>
+                                    <button class="btn-new-connection" onclick="createNewConnection()">+ New Connection</button>
+                                </div>
+                            </div>
+
+                            <div class="section-divider"></div>
+
+                            <div class="connection-details-section">
+                                <div class="connection-details-heading">Connection Details</div>
+                                <div class="connection-details-description">Complete these fields to set up and authenticate your connection.</div>
+
+                                <div class="form-field">
+                                    <label class="form-label">
+                                        Connection Name
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="text" class="form-input" id="connectionNameInput" placeholder="Name your connection...">
+                                </div>
+
+                                <div class="form-field">
+                                    <label class="form-label">
+                                        Named Credential
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="named-credential-row">
+                                        <select class="form-input" id="namedCredentialSelect">
+                                            <option>Select your named credential...</option>
+                                        </select>
+                                        <button class="btn-authenticate" onclick="authenticateConnection()">
+                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="#0176d3"/>
+                                            </svg>
+                                            Authenticate
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-field">
+                                    <label class="form-label">
+                                        Account Type
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="account-type-options">
+                                        <label class="radio-option">
+                                            <input type="radio" name="accountType" value="single" id="singleAccountRadio" onchange="selectAccountType('single', this)">
+                                            <span class="radio-label">Single Account</span>
+                                        </label>
+                                        <label class="radio-option">
+                                            <input type="radio" name="accountType" value="manager" id="managerAccountRadio" onchange="selectAccountType('manager', this)">
+                                            <span class="radio-label">Manager Account</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-field" id="accountIdField">
+                                    <label class="form-label">
+                                        Account ID
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="text" class="form-input" id="accountIdInput" placeholder="">
+                                </div>
+
+                                <!-- Account Selection Section - Only shown for Manager Account -->
+                                <div class="form-field" id="accountSelectionField" style="display: none;">
+                                    <label class="form-label">
+                                        Select Accounts
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="account-selection-controls">
+                                        <div class="account-selection-buttons">
+                                            <button class="btn-select-all" onclick="selectAllAccounts()">Select All</button>
+                                            <button class="btn-global-rule" onclick="openGlobalRule()">Global Rule</button>
+                                            <button class="btn-show-all" id="showAllBtn" onclick="showAllAccounts()" style="display: none;">Show All</button>
+                                        </div>
+                                        <select class="form-input account-select-dropdown" id="accountSelectDropdown" multiple size="6">
+                                            <!-- Options will be populated dynamically -->
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-field" id="autoConnectField" style="display: none;">
+                                    <div class="toggle-container">
+                                        <label class="toggle-label">
+                                            <input type="checkbox" id="autoConnectToggle" class="toggle-input">
+                                            <span class="toggle-slider"></span>
+                                            <span class="toggle-text">Auto-connect new accounts</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-previous" onclick="goBackToConnectorSelection()">Previous</button>
+                <button class="modal-btn modal-btn-cancel" onclick="closeConnectionAuthModal()">Cancel</button>
+                <button class="modal-btn modal-btn-next" onclick="proceedToDataSets()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Rule Modal -->
+    <div class="modal-overlay" id="globalRuleModal">
+        <div class="modal-dialog" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Global Rule</h2>
+                <button class="modal-close-btn connection-close-btn" onclick="closeGlobalRuleModal()">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-field">
+                    <label class="form-label">
+                        Rule Type
+                        <span class="required">*</span>
+                    </label>
+                    <select class="form-input" id="ruleTypeSelect">
+                        <option value="contains">Contains</option>
+                        <option value="beginsWith">Begins With</option>
+                        <option value="endsWith">Ends With</option>
+                        <option value="equals">Equals</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">
+                        Rule Value
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" class="form-input" id="ruleValueInput" placeholder="Enter rule value...">
+                </div>
+
+                <div class="form-field" style="margin-top: 24px;">
+                    <p style="font-size: 13px; color: #5c5c5c; margin: 0;">
+                        This rule will automatically select accounts that match the specified criteria.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeGlobalRuleModal()">Cancel</button>
+                <button class="modal-btn modal-btn-next" onclick="applyGlobalRule()">Apply Rule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Retrieval Configuration Modal -->
+    <div class="modal-overlay" id="retrievalModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 class="modal-title">New Data Retrieval</h2>
+                <button class="modal-close-btn" onclick="closeRetrievalModal()">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Phase 1: Vendor Selection -->
+                <div class="modal-phase active" id="vendorSelectionPhase">
+                    <input type="text" class="modal-search" placeholder="">
+                    
+                    <div class="data-space-section">
+                        <div class="data-space-label">Data Space</div>
+                        <span class="data-space-tag">default</span>
+                    </div>
+
+                    <div class="vendors-section">
+                        <div class="vendors-heading">Third-Party Vendors</div>
+                        <div class="vendor-tiles">
+                        <!-- Amazon S3 -->
+                        <div class="vendor-tile" onclick="selectVendor('Amazon S3', this)">
+                            <div class="vendor-tile-content">
+                                <div class="vendor-icon" style="background-color: #e8f5e9;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 4L4 8v8l8 4 8-4V8l-8-4zm0 2.18l6 3v5.64l-6 3-6-3V9.18l6-3z" fill="#4caf50"/>
+                                        <path d="M12 11L6 8.5v3L12 14l6-2.5v-3L12 11z" fill="#4caf50"/>
+                                    </svg>
+                                </div>
+                                <div class="vendor-info">
+                                    <div class="vendor-name">Amazon S3</div>
+                                    <div class="vendor-description">Retrieve a file from Amazon Simple Storage Service</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Google Sheets -->
+                        <div class="vendor-tile" onclick="selectVendor('Google Sheets', this)">
+                            <div class="vendor-tile-content">
+                                <div class="vendor-icon" style="background-color: #e8f5e9;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" fill="#0f9d58"/>
+                                    </svg>
+                                </div>
+                                <div class="vendor-info">
+                                    <div class="vendor-name">Google Sheets</div>
+                                    <div class="vendor-description">Retrieve data from Google Sheets spreadsheets</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Google Drive -->
+                        <div class="vendor-tile" onclick="selectVendor('Google Drive', this)">
+                            <div class="vendor-tile-content">
+                                <div class="vendor-icon" style="background-color: #fce8e6;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M7.71 2.53L2.53 7.71c-.39.39-.39 1.02 0 1.41l5.18 5.18c.39.39 1.02.39 1.41 0l5.18-5.18c.39-.39.39-1.02 0-1.41L9.12 2.53c-.39-.39-1.03-.39-1.41 0z" fill="#ea4335"/>
+                                        <path d="M12 9l-4 4h8l-4-4z" fill="#ea4335"/>
+                                        <path d="M12 15l4-4v8H8v-8l4 4z" fill="#ea4335"/>
+                                    </svg>
+                                </div>
+                                <div class="vendor-info">
+                                    <div class="vendor-name">Google Drive</div>
+                                    <div class="vendor-description">Retrieve files from Google Drive storage</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Google BigQuery -->
+                        <div class="vendor-tile" onclick="selectVendor('Google BigQuery', this)">
+                            <div class="vendor-tile-content">
+                                <div class="vendor-icon" style="background-color: #e3f2fd;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="#4285f4"/>
+                                    </svg>
+                                </div>
+                                <div class="vendor-info">
+                                    <div class="vendor-name">Google BigQuery</div>
+                                    <div class="vendor-description">Query and retrieve data from Google BigQuery</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FTP -->
+                        <div class="vendor-tile" onclick="selectVendor('FTP', this)">
+                            <div class="vendor-tile-content">
+                                <div class="vendor-icon" style="background-color: #fff3e0;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="#ff9800"/>
+                                    </svg>
+                                </div>
+                                <div class="vendor-info">
+                                    <div class="vendor-name">FTP</div>
+                                    <div class="vendor-description">Retrieve files from FTP servers</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MS OneDrive -->
+                        <div class="vendor-tile" onclick="selectVendor('MS OneDrive', this)">
+                            <div class="vendor-tile-content">
+                                <div class="vendor-icon" style="background-color: #e3f2fd;">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="#0078d4"/>
+                                        <path d="M12 6l-4 4h3v4h2v-4h3l-4-4z" fill="#0078d4"/>
+                                    </svg>
+                                </div>
+                                <div class="vendor-info">
+                                    <div class="vendor-name">MS OneDrive</div>
+                                    <div class="vendor-description">Retrieve files from Microsoft OneDrive</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Phase 2: Connection Details -->
+                <div class="modal-phase" id="connectionPhase">
+                    <div class="data-space-section">
+                        <div class="data-space-label">Data Space</div>
+                        <span class="data-space-tag">default</span>
+                    </div>
+
+                    <div class="connection-section">
+                        <div class="connection-row">
+                            <div class="connection-dropdown">
+                                <select class="connection-select">
+                                    <option>Select a connection...</option>
+                                </select>
+                            </div>
+                            <button class="btn-new-connection">+ New Connection</button>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="connection-details-section">
+                        <div class="connection-details-heading">Connection Details</div>
+                        <div class="connection-details-description">Complete these fields to set up and authenticate your connection.</div>
+
+                        <!-- Amazon S3 Form -->
+                        <div class="vendor-form-section active" id="amazonS3Form">
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Connection Name
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" placeholder="Name your connection...">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Authentication Option
+                                    <span class="required">*</span>
+                                </label>
+                                <div class="auth-options">
+                                    <button class="auth-option-btn selected" onclick="selectAuthOption(this, 'access-key')">Access Key/Secret Based</button>
+                                    <button class="auth-option-btn" onclick="selectAuthOption(this, 'identity-provider')">Identity Provider Based</button>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Bucket Name
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Parent Directory
+                                    <span class="required">*</span>
+                                    <span class="info-icon">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                        </svg>
+                                    </span>
+                                </label>
+                                <input type="text" class="form-input" value="/">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    AWS access key
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    AWS secret access key
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="password" class="form-input">
+                            </div>
+                        </div>
+
+                        <!-- Google Sheets Form -->
+                        <div class="vendor-form-section" id="googleSheetsForm">
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Connection Name
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" placeholder="Name your connection...">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Credentials
+                                    <span class="required">*</span>
+                                </label>
+                                <div class="credentials-row">
+                                    <div class="credentials-input">
+                                        <input type="email" class="form-input" placeholder="user@example.com">
+                                    </div>
+                                    <button class="btn-add-new">Add New</button>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    URL
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" placeholder="https://docs.google.com/spreadsheets/...">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    Sheet Selection
+                                    <span class="required">*</span>
+                                </label>
+                                <select class="form-input">
+                                    <option>Select a sheet...</option>
+                                    <option>Sheet1</option>
+                                    <option>Sheet2</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3: File Details (for storage apps only) -->
+                <div class="modal-phase" id="fileDetailsPhase">
+                    <div class="data-space-section">
+                        <div class="data-space-label">Data Space</div>
+                        <span class="data-space-tag">default</span>
+                    </div>
+
+                    <div class="vendor-header-section" id="vendorHeader">
+                        <!-- Vendor icon and info will be populated dynamically -->
+                    </div>
+
+                    <div class="connection-details-section">
+                        <div class="form-field">
+                            <label class="form-label">
+                                File Type
+                                <span class="required">*</span>
+                            </label>
+                            <div class="radio-options">
+                                <div class="radio-option">
+                                    <input type="radio" id="fileTypeCsv" name="fileType" value="csv" checked>
+                                    <label for="fileTypeCsv">CSV</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="fileTypeParquet" name="fileType" value="parquet">
+                                    <label for="fileTypeParquet">Parquet</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                Import From Directory
+                                <span class="required">*</span>
+                                <span class="info-icon">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                    </svg>
+                                </span>
+                            </label>
+                            <input type="text" class="form-input">
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                File Name
+                                <span class="required">*</span>
+                                <span class="info-icon">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                    </svg>
+                                </span>
+                            </label>
+                            <input type="text" class="form-input" value="*">
+                        </div>
+
+                        <div class="form-field">
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="logErrorCheckbox">
+                                <label for="logErrorCheckbox">Log an error if no file is found</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 4: Schedule Data -->
+                <div class="modal-phase" id="schedulePhase">
+                    <div class="data-space-section">
+                        <div class="data-space-label">Data Space</div>
+                        <span class="data-space-tag">default</span>
+                    </div>
+
+                    <div class="schedule-section">
+                        <div class="schedule-heading">Schedule Data</div>
+                        <div class="schedule-subtitle">Set how you would like this transform to run.</div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                Run Mode
+                                <span class="required">*</span>
+                            </label>
+                            <div class="radio-options">
+                                <div class="radio-option">
+                                    <input type="radio" id="runModeManually" name="runMode" value="manually">
+                                    <label for="runModeManually">Manually</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="runModeScheduled" name="runMode" value="scheduled" checked>
+                                    <label for="runModeScheduled">Scheduled</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                Frequency
+                                <span class="required">*</span>
+                            </label>
+                            <select class="form-input">
+                                <option>Daily</option>
+                                <option>Weekly</option>
+                                <option>Monthly</option>
+                                <option>Hourly</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                Start Time
+                                <span class="required">*</span>
+                            </label>
+                            <select class="form-input">
+                                <option>12:00 AM</option>
+                                <option>1:00 AM</option>
+                                <option>2:00 AM</option>
+                                <option>3:00 AM</option>
+                                <option>4:00 AM</option>
+                                <option>5:00 AM</option>
+                                <option>6:00 AM</option>
+                                <option>7:00 AM</option>
+                                <option>8:00 AM</option>
+                                <option>9:00 AM</option>
+                                <option>10:00 AM</option>
+                                <option>11:00 AM</option>
+                                <option>12:00 PM</option>
+                                <option>1:00 PM</option>
+                                <option>2:00 PM</option>
+                                <option>3:00 PM</option>
+                                <option>4:00 PM</option>
+                                <option>5:00 PM</option>
+                                <option>6:00 PM</option>
+                                <option>7:00 PM</option>
+                                <option>8:00 PM</option>
+                                <option>9:00 PM</option>
+                                <option>10:00 PM</option>
+                                <option>11:00 PM</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                Time Zone
+                            </label>
+                            <input type="text" class="form-input" value="America/Los_Angeles">
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">
+                                Refresh Type
+                                <span class="required">*</span>
+                            </label>
+                            <div class="radio-options">
+                                <div class="radio-option">
+                                    <input type="radio" id="refreshTypeFull" name="refreshType" value="full" checked>
+                                    <label for="refreshTypeFull">Full Refresh</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="refreshTypeIncremental" name="refreshType" value="incremental">
+                                    <label for="refreshTypeIncremental">Incremental</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button>
+                <button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDropdown(button) {
+            // Close all other dropdowns first
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                if (menu !== button.nextElementSibling) {
+                    menu.classList.remove('show');
+                }
+            });
+            
+            // Toggle the clicked dropdown
+            const dropdown = button.nextElementSibling;
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.dropdown-container')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+
+        // Modal functions
+        function openRetrievalModal() {
+            document.getElementById('retrievalModal').classList.add('show');
+            // Close any open dropdowns
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+
+        function selectVendor(vendorName, element) {
+            // Remove previous selection
+            document.querySelectorAll('.vendor-tile').forEach(tile => {
+                tile.style.borderColor = '#e5e5e5';
+                tile.style.backgroundColor = '#ffffff';
+            });
+            
+            // Highlight selected vendor
+            element.style.borderColor = '#0176d3';
+            element.style.backgroundColor = '#f3f3f3';
+            
+            // Store selected vendor (can be used later)
+            window.selectedVendor = vendorName;
+        }
+
+        function proceedToNext() {
+            const vendorPhase = document.getElementById('vendorSelectionPhase');
+            const connectionPhase = document.getElementById('connectionPhase');
+            const fileDetailsPhase = document.getElementById('fileDetailsPhase');
+            const footer = document.getElementById('modalFooter');
+            
+            if (vendorPhase.classList.contains('active')) {
+                // Moving from vendor selection to connection phase
+                if (window.selectedVendor) {
+                    vendorPhase.classList.remove('active');
+                    connectionPhase.classList.add('active');
+                    
+                    // Show appropriate form based on selected vendor
+                    const amazonS3Form = document.getElementById('amazonS3Form');
+                    const googleSheetsForm = document.getElementById('googleSheetsForm');
+                    
+                    // Hide all forms first
+                    amazonS3Form.classList.remove('active');
+                    googleSheetsForm.classList.remove('active');
+                    
+                    // Show the appropriate form
+                    if (window.selectedVendor === 'Google Sheets') {
+                        googleSheetsForm.classList.add('active');
+                    } else {
+                        // Default to Amazon S3 form for other vendors
+                        amazonS3Form.classList.add('active');
+                    }
+                    
+                    // Update footer buttons
+                    footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+                } else {
+                    alert('Please select a data source');
+                }
+            } else if (connectionPhase.classList.contains('active')) {
+                // Moving from connection phase
+                const storageApps = ['Amazon S3', 'Google Drive', 'MS OneDrive'];
+                
+                if (storageApps.includes(window.selectedVendor)) {
+                    // For storage apps, go to file details phase
+                    connectionPhase.classList.remove('active');
+                    fileDetailsPhase.classList.add('active');
+                    populateVendorHeader(window.selectedVendor);
+                    footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+                } else {
+                    // For Google Sheets, go to schedule phase
+                    connectionPhase.classList.remove('active');
+                    const schedulePhase = document.getElementById('schedulePhase');
+                    schedulePhase.classList.add('active');
+                    footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-deploy" onclick="deployConnection()">Deploy</button>';
+                }
+            } else if (fileDetailsPhase.classList.contains('active')) {
+                // Moving from file details phase to schedule phase
+                fileDetailsPhase.classList.remove('active');
+                const schedulePhase = document.getElementById('schedulePhase');
+                schedulePhase.classList.add('active');
+                footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-deploy" onclick="deployConnection()">Deploy</button>';
+            } else if (document.getElementById('schedulePhase').classList.contains('active')) {
+                // Already on schedule phase, deploy
+                deployConnection();
+            }
+        }
+
+        function populateVendorHeader(vendorName) {
+            const vendorHeader = document.getElementById('vendorHeader');
+            let iconHtml = '';
+            let description = 'Provide the file details for retrieval.';
+            
+            // Get vendor icon and info based on vendor name
+            if (vendorName === 'Amazon S3') {
+                iconHtml = '<div class="vendor-header-icon" style="background-color: #e8f5e9;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 8v8l8 4 8-4V8l-8-4zm0 2.18l6 3v5.64l-6 3-6-3V9.18l6-3z" fill="#4caf50"/><path d="M12 11L6 8.5v3L12 14l6-2.5v-3L12 11z" fill="#4caf50"/></svg></div>';
+            } else if (vendorName === 'Google Drive') {
+                iconHtml = '<div class="vendor-header-icon" style="background-color: #fce8e6;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.71 2.53L2.53 7.71c-.39.39-.39 1.02 0 1.41l5.18 5.18c.39.39 1.02.39 1.41 0l5.18-5.18c.39-.39.39-1.02 0-1.41L9.12 2.53c-.39-.39-1.03-.39-1.41 0z" fill="#ea4335"/><path d="M12 9l-4 4h8l-4-4z" fill="#ea4335"/><path d="M12 15l4-4v8H8v-8l4 4z" fill="#ea4335"/></svg></div>';
+            } else if (vendorName === 'MS OneDrive') {
+                iconHtml = '<div class="vendor-header-icon" style="background-color: #e3f2fd;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="#0078d4"/><path d="M12 6l-4 4h3v4h2v-4h3l-4-4z" fill="#0078d4"/></svg></div>';
+            }
+            
+            vendorHeader.innerHTML = iconHtml + '<div class="vendor-header-info"><div class="vendor-header-name">' + vendorName + '</div><div class="vendor-header-description">' + description + '</div></div>';
+        }
+
+        function goToPrevious() {
+            const vendorPhase = document.getElementById('vendorSelectionPhase');
+            const connectionPhase = document.getElementById('connectionPhase');
+            const fileDetailsPhase = document.getElementById('fileDetailsPhase');
+            const schedulePhase = document.getElementById('schedulePhase');
+            const footer = document.getElementById('modalFooter');
+            const amazonS3Form = document.getElementById('amazonS3Form');
+            const googleSheetsForm = document.getElementById('googleSheetsForm');
+            
+            if (schedulePhase.classList.contains('active')) {
+                // Going back from schedule phase
+                schedulePhase.classList.remove('active');
+                const storageApps = ['Amazon S3', 'Google Drive', 'MS OneDrive'];
+                if (storageApps.includes(window.selectedVendor)) {
+                    // For storage apps, go back to file details
+                    fileDetailsPhase.classList.add('active');
+                    footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+                } else {
+                    // For Google Sheets, go back to connection phase
+                    connectionPhase.classList.add('active');
+                    googleSheetsForm.classList.add('active');
+                    amazonS3Form.classList.remove('active');
+                    footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+                }
+            } else if (fileDetailsPhase.classList.contains('active')) {
+                // Going back from file details to connection phase
+                fileDetailsPhase.classList.remove('active');
+                connectionPhase.classList.add('active');
+                // Show the appropriate form based on vendor
+                if (window.selectedVendor === 'Google Sheets') {
+                    googleSheetsForm.classList.add('active');
+                    amazonS3Form.classList.remove('active');
+                } else {
+                    amazonS3Form.classList.add('active');
+                    googleSheetsForm.classList.remove('active');
+                }
+                footer.innerHTML = '<button class="modal-btn modal-btn-previous" onclick="goToPrevious()">Previous</button><button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+            } else if (connectionPhase.classList.contains('active')) {
+                connectionPhase.classList.remove('active');
+                vendorPhase.classList.add('active');
+                // Hide all forms
+                amazonS3Form.classList.remove('active');
+                googleSheetsForm.classList.remove('active');
+                // Update footer buttons
+                footer.innerHTML = '<button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+            }
+        }
+
+        function deployConnection() {
+            alert('Connection deployed successfully!');
+            closeRetrievalModal();
+        }
+
+        function selectAuthOption(element, option) {
+            // Remove selected class from all auth options
+            document.querySelectorAll('.auth-option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            // Add selected class to clicked option
+            element.classList.add('selected');
+        }
+
+        function closeRetrievalModal() {
+            document.getElementById('retrievalModal').classList.remove('show');
+            // Reset to first phase
+            const vendorPhase = document.getElementById('vendorSelectionPhase');
+            const connectionPhase = document.getElementById('connectionPhase');
+            const fileDetailsPhase = document.getElementById('fileDetailsPhase');
+            const schedulePhase = document.getElementById('schedulePhase');
+            const footer = document.getElementById('modalFooter');
+            const amazonS3Form = document.getElementById('amazonS3Form');
+            const googleSheetsForm = document.getElementById('googleSheetsForm');
+            
+            vendorPhase.classList.add('active');
+            connectionPhase.classList.remove('active');
+            fileDetailsPhase.classList.remove('active');
+            schedulePhase.classList.remove('active');
+            amazonS3Form.classList.remove('active');
+            googleSheetsForm.classList.remove('active');
+            footer.innerHTML = '<button class="modal-btn modal-btn-cancel" onclick="closeRetrievalModal()">Cancel</button><button class="modal-btn modal-btn-next" onclick="proceedToNext()">Next</button>';
+            window.selectedVendor = null;
+        }
+
+        // Add click handlers to all "Automate Retrieval" links
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                if (item.textContent.trim() === 'Automate Retrieval') {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        openRetrievalModal();
+                    });
+                }
+            });
+
+            // Close modal when clicking on overlay
+            document.getElementById('retrievalModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeRetrievalModal();
+                }
+            });
+
+            // Close new pipeline modal when clicking on overlay
+            document.getElementById('newPipelineModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeNewPipelineModal();
+                }
+            });
+
+            // Close connection auth modal when clicking on overlay
+            document.getElementById('connectionAuthModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeConnectionAuthModal();
+                }
+            });
+
+            // Close global rule modal when clicking on overlay
+            document.getElementById('globalRuleModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeGlobalRuleModal();
+                }
+            });
+        });
+
+        // New Pipeline Modal Functions
+        function openNewPipelineModal() {
+            document.getElementById('newPipelineModal').classList.add('show');
+            // Close any open dropdowns
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                menu.classList.remove('show');
+            });
+            // Reset selection
+            window.selectedConnector = null;
+            document.getElementById('pipelineNextBtn').disabled = true;
+            document.querySelectorAll('.connector-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+        }
+
+        function closeNewPipelineModal() {
+            document.getElementById('newPipelineModal').classList.remove('show');
+        }
+
+        function selectConnector(connectorName, element) {
+            // Remove previous selection
+            document.querySelectorAll('.connector-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Highlight selected connector
+            element.classList.add('selected');
+            
+            // Store selected connector
+            window.selectedConnector = connectorName;
+            
+            // Enable Next button
+            document.getElementById('pipelineNextBtn').disabled = false;
+        }
+
+        function filterConnectors() {
+            const searchInput = document.getElementById('pipelineSearchInput');
+            const filter = searchInput.value.toLowerCase();
+            const cards = document.querySelectorAll('.connector-card');
+            
+            cards.forEach(card => {
+                const name = card.querySelector('.connector-name').textContent.toLowerCase();
+                const description = card.querySelector('.connector-description').textContent.toLowerCase();
+                if (name.includes(filter) || description.includes(filter)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function proceedToConnection() {
+            if (window.selectedConnector) {
+                closeNewPipelineModal();
+                openConnectionAuthModal(window.selectedConnector);
+            }
+        }
+
+        // Connection Authentication Modal Functions
+        function openConnectionAuthModal(connectorName) {
+            document.getElementById('connectionAuthModal').classList.add('show');
+            
+            // Update connector name and icon
+            const connectorNameElement = document.getElementById('selectedConnectorName');
+            connectorNameElement.textContent = connectorName + ' Connection';
+            
+            // Update icon based on connector (simplified - you can enhance this)
+            const iconElement = document.getElementById('selectedConnectorIcon');
+            if (connectorName === 'Meta Ads') {
+                iconElement.style.backgroundColor = '#0084ff';
+            } else if (connectorName.includes('LinkedIn')) {
+                iconElement.style.backgroundColor = '#0077b5';
+            } else if (connectorName.includes('YouTube')) {
+                iconElement.style.backgroundColor = '#ff0000';
+            } else {
+                iconElement.style.backgroundColor = '#0176d3';
+            }
+            
+            // Reset form state
+            window.selectedAccountType = null;
+            // Reset radio buttons
+            const singleRadio = document.getElementById('singleAccountRadio');
+            const managerRadio = document.getElementById('managerAccountRadio');
+            if (singleRadio) singleRadio.checked = false;
+            if (managerRadio) managerRadio.checked = false;
+            const accountIdField = document.getElementById('accountIdField');
+            const accountSelectionField = document.getElementById('accountSelectionField');
+            const autoConnectField = document.getElementById('autoConnectField');
+            if (accountIdField) accountIdField.style.display = 'none';
+            if (accountSelectionField) accountSelectionField.style.display = 'none';
+            if (autoConnectField) autoConnectField.style.display = 'none';
+            
+            // Hide status message
+            const statusMessage = document.getElementById('authStatusMessage');
+            if (statusMessage) statusMessage.style.display = 'none';
+            
+            // Close any open dropdowns
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+
+        function closeConnectionAuthModal() {
+            document.getElementById('connectionAuthModal').classList.remove('show');
+        }
+
+        function goBackToConnectorSelection() {
+            closeConnectionAuthModal();
+            openNewPipelineModal();
+        }
+
+        function createNewConnection() {
+            // Reset form fields for new connection
+            document.getElementById('connectionNameInput').value = '';
+            document.getElementById('accountIdInput').value = '';
+            // Reset account type selection (radio buttons)
+            const singleRadio = document.getElementById('singleAccountRadio');
+            const managerRadio = document.getElementById('managerAccountRadio');
+            if (singleRadio) singleRadio.checked = false;
+            if (managerRadio) managerRadio.checked = false;
+            window.selectedAccountType = null;
+            // Hide account selection fields
+            const accountIdField = document.getElementById('accountIdField');
+            const accountSelectionField = document.getElementById('accountSelectionField');
+            const autoConnectField = document.getElementById('autoConnectField');
+            if (accountIdField) accountIdField.style.display = 'none';
+            if (accountSelectionField) accountSelectionField.style.display = 'none';
+            if (autoConnectField) autoConnectField.style.display = 'none';
+            // You can add more logic here for creating a new connection
+        }
+
+        // Account Type Selection Functions
+        function selectAccountType(type, element) {
+            // Store selected type
+            window.selectedAccountType = type;
+            
+            // Show/hide relevant fields
+            const accountIdField = document.getElementById('accountIdField');
+            const accountSelectionField = document.getElementById('accountSelectionField');
+            const autoConnectField = document.getElementById('autoConnectField');
+            
+            if (type === 'single') {
+                // Single Account: Show Account ID field, hide account selection
+                if (accountIdField) accountIdField.style.display = 'block';
+                if (accountSelectionField) accountSelectionField.style.display = 'none';
+                if (autoConnectField) autoConnectField.style.display = 'none';
+            } else if (type === 'manager') {
+                // Manager Account: Hide Account ID field (not needed for manager accounts)
+                if (accountIdField) accountIdField.style.display = 'none';
+                // Account selection will be shown after authentication
+                if (accountSelectionField) accountSelectionField.style.display = 'none';
+                if (autoConnectField) autoConnectField.style.display = 'none';
+            }
+        }
+
+        function showAuthStatus(message, type) {
+            const statusMessage = document.getElementById('authStatusMessage');
+            const statusText = document.getElementById('authStatusText');
+            
+            if (!statusMessage || !statusText) return;
+            
+            // Remove existing status classes
+            statusMessage.classList.remove('success', 'error', 'info');
+            
+            // Add new status class
+            statusMessage.classList.add(type);
+            
+            // Update icon based on type
+            const icon = statusMessage.querySelector('.auth-status-icon');
+            if (icon) {
+                if (type === 'success') {
+                    icon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>';
+                } else if (type === 'error') {
+                    icon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>';
+                } else {
+                    icon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>';
+                }
+            }
+            
+            // Update text
+            statusText.textContent = message;
+            
+            // Show the status message
+            statusMessage.style.display = 'flex';
+            
+            // Auto-hide after 5 seconds for success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusMessage.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function authenticateConnection() {
+            // Check if account type is selected
+            if (!window.selectedAccountType) {
+                showAuthStatus('Please select an Account Type first.', 'error');
+                return;
+            }
+            
+            // Simulate authentication process
+            const btn = event.target.closest('.btn-authenticate');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span>Authenticating...</span>';
+            btn.disabled = true;
+            
+            // Show info status
+            showAuthStatus('Authenticating...', 'info');
+            
+            // Simulate API call
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                // Simulate success or failure (you can modify this based on actual API response)
+                const isSuccess = true; // Change this based on actual authentication result
+                
+                if (isSuccess) {
+                    showAuthStatus('Authentication successful!', 'success');
+                    
+                    // If Manager Account, show account selection
+                    if (window.selectedAccountType === 'manager') {
+                        populateChildAccounts();
+                        const accountSelectionField = document.getElementById('accountSelectionField');
+                        const autoConnectField = document.getElementById('autoConnectField');
+                        if (accountSelectionField) accountSelectionField.style.display = 'block';
+                        if (autoConnectField) autoConnectField.style.display = 'block';
+                    }
+                } else {
+                    showAuthStatus('Authentication failed. Please check your credentials and try again.', 'error');
+                }
+            }, 1500);
+        }
+
+        function populateChildAccounts() {
+            // Simulate fetching child accounts from API with meaningful names
+            const childAccounts = [
+                { id: '123456789', name: 'North America - US Market (123456789)' },
+                { id: '987654321', name: 'Europe - UK Market (987654321)' },
+                { id: '456789123', name: 'Asia Pacific - Japan Market (456789123)' },
+                { id: '789123456', name: 'Europe - Germany Market (789123456)' },
+                { id: '321654987', name: 'Latin America - Brazil Market (321654987)' },
+                { id: '147258369', name: 'Asia Pacific - Australia Market (147258369)' },
+                { id: '963852741', name: 'North America - Canada Market (963852741)' },
+                { id: '258147369', name: 'Europe - France Market (258147369)' }
+            ];
+            
+            const dropdown = document.getElementById('accountSelectDropdown');
+            if (!dropdown) return;
+            
+            // Clear existing options
+            dropdown.innerHTML = '';
+            
+            // Store all options for global rule filtering
+            window.allAccountOptions = [];
+            
+            // Add child accounts
+            childAccounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = account.name;
+                dropdown.appendChild(option);
+                // Store a copy for filtering
+                const optionCopy = document.createElement('option');
+                optionCopy.value = account.id;
+                optionCopy.textContent = account.name;
+                window.allAccountOptions.push(optionCopy);
+            });
+        }
+
+        function selectAllAccounts() {
+            const dropdown = document.getElementById('accountSelectDropdown');
+            if (!dropdown) return;
+            
+            // Select all options
+            for (let i = 0; i < dropdown.options.length; i++) {
+                dropdown.options[i].selected = true;
+            }
+        }
+
+        function openGlobalRule() {
+            document.getElementById('globalRuleModal').classList.add('show');
+        }
+
+        function closeGlobalRuleModal() {
+            document.getElementById('globalRuleModal').classList.remove('show');
+        }
+
+        function applyGlobalRule() {
+            const ruleType = document.getElementById('ruleTypeSelect').value;
+            const ruleValue = document.getElementById('ruleValueInput').value;
+            
+            if (!ruleValue.trim()) {
+                alert('Please enter a rule value.');
+                return;
+            }
+            
+            const dropdown = document.getElementById('accountSelectDropdown');
+            if (!dropdown || !window.allAccountOptions) return;
+            
+            // Clear dropdown
+            dropdown.innerHTML = '';
+            
+            const value = ruleValue.toLowerCase();
+            const matchingOptions = [];
+            
+            // Filter options based on rule
+            window.allAccountOptions.forEach(option => {
+                const accountName = option.textContent.toLowerCase();
+                let matches = false;
+                
+                switch(ruleType) {
+                    case 'contains':
+                        matches = accountName.includes(value);
+                        break;
+                    case 'beginsWith':
+                        matches = accountName.startsWith(value);
+                        break;
+                    case 'endsWith':
+                        matches = accountName.endsWith(value);
+                        break;
+                    case 'equals':
+                        matches = accountName === value;
+                        break;
+                }
+                
+                if (matches) {
+                    // Create new option and mark as selected
+                    const newOption = document.createElement('option');
+                    newOption.value = option.value;
+                    newOption.textContent = option.textContent;
+                    newOption.selected = true;
+                    matchingOptions.push(newOption);
+                }
+            });
+            
+            // Add matching options to dropdown
+            matchingOptions.forEach(option => {
+                dropdown.appendChild(option);
+            });
+            
+            // Show "Show All" button when filtered
+            const showAllBtn = document.getElementById('showAllBtn');
+            if (showAllBtn) {
+                showAllBtn.style.display = 'inline-block';
+            }
+            
+            closeGlobalRuleModal();
+        }
+
+        function showAllAccounts() {
+            const dropdown = document.getElementById('accountSelectDropdown');
+            if (!dropdown || !window.allAccountOptions) return;
+            
+            // Clear dropdown
+            dropdown.innerHTML = '';
+            
+            // Restore all options (preserve selection state if possible)
+            window.allAccountOptions.forEach(option => {
+                const newOption = document.createElement('option');
+                newOption.value = option.value;
+                newOption.textContent = option.textContent;
+                dropdown.appendChild(newOption);
+            });
+            
+            // Hide "Show All" button
+            const showAllBtn = document.getElementById('showAllBtn');
+            if (showAllBtn) {
+                showAllBtn.style.display = 'none';
+            }
+        }
+
+        function proceedToDataSets() {
+            // Move to Data Sets step
+            document.getElementById('connectionStep').classList.remove('active');
+            document.getElementById('dataSetsStep').classList.add('active');
+            // You can add logic to show data sets content here
+        }
+
+        function minimizeModal() {
+            // Placeholder for minimize functionality
+            console.log('Minimize modal');
+        }
+
+    </script>
+</body>
+</html>
